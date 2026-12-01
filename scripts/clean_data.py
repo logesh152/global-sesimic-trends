@@ -2,10 +2,16 @@ import pandas as pd
 import re
 import numpy as np
 
+try:
+    from country_names import normalize_country
+except ImportError:  # imported as a package, e.g. from the dashboard
+    from scripts.country_names import normalize_country
+
+
 def extract_country(place):
     if pd.isna(place):
         return "Unknown"
-    match = re.search(r",\s*([A-Za-z\s]+)$", place)
+    match = re.search(r",\s*([A-Za-z.\-'\s&]+)$", place)
     if match:
         return match.group(1).strip()
     return place.strip()
@@ -19,6 +25,9 @@ def clean_data(input_path="data/raw_earthquakes.csv", output_path="data/cleaned_
 
     # Clean text fields
     df["country"] = df["place"].apply(extract_country)
+    # `country` is only the suffix from `place`; `country_name` resolves it
+    # to a real country and is NULL for oceanic ridges and other regions.
+    df["country_name"] = df["country"].apply(normalize_country)
     if "alert" in df.columns:
         df["alert"] = df["alert"].str.lower()
 

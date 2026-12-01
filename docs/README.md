@@ -2,7 +2,8 @@
 
 An interactive Streamlit dashboard for exploring global earthquake activity. It
 shows earthquake locations, yearly counts, magnitude distributions, depth
-categories, and tsunami totals.
+categories, tsunami totals, and answers to 26 of the 30 analyst questions in the
+project brief.
 
 ## Requirements
 
@@ -38,7 +39,22 @@ Do not commit `.env`. It is excluded by `.gitignore`.
 streamlit run dashboard\app.py
 ```
 
-The dashboard opens in a browser at the local Streamlit URL.
+The dashboard opens in a browser at the local Streamlit URL. It has two tabs:
+`Overview` and `Problem solutions`. Each problem has a table, a chart where it
+makes sense, and a CSV download.
+
+## Analytical answers
+
+- `sql/queries.sql` has numbered MySQL queries for the 26 answerable questions.
+  Questions 4, 12 and 17 need a continent field; question 29 is left out.
+- `scripts/analytics.py` computes the same answers with pandas and prints them
+  when run directly.
+- `docs/ANALYSIS_ANSWERS.md` is the written report with the key numbers and
+  caveats.
+
+```powershell
+python scripts\analytics.py
+```
 
 ## Refresh the data
 
@@ -49,6 +65,8 @@ python scripts\fetch_data.py
 python scripts\clean_data.py
 ```
 
+`clean_data.py` also adds `country_name`, the normalised country derived from
+the `place` suffix. Oceanic features such as ridges and passages get NULL.
 The raw download is intentionally excluded from Git because it is large. The
 dashboard uses `data\cleaned_earthquakes.csv` when MySQL is unavailable.
 
@@ -57,8 +75,9 @@ dashboard uses `data\cleaned_earthquakes.csv` when MySQL is unavailable.
 ```text
 dashboard/      Streamlit application
 data/           Cleaned local dataset
-scripts/        Data download, cleaning, and database loading scripts
-sql/            SQL queries
+scripts/        Data download, cleaning, country normalisation, analytics
+sql/            SQL queries for the analyst questions
+docs/           README and written analysis
 requirements/   Python dependencies
 ```
 
